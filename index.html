@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google" content="notranslate" />
+  <title>اختبار بعدي — الصيغة العلمية</title>
+  <style>
+    :root {
+      --bg: #f3f6fc;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-soft: #eff6ff;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --ok-border: #86efac;
+      --bad: #991b1b;
+      --bad-bg: #fee2e2;
+      --bad-border: #fca5a5;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; color: var(--primary); }
+    .hero p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .q-tag {
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .q-text {
+      font-size: 20px;
+      line-height: 2.2;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .opts.vertical { grid-template-columns: 1fr; }
+    @media (max-width: 620px) { .opts { grid-template-columns: 1fr; } }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 18px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt:hover { border-color: #93c5fd; background: #f8fafc; }
+    .opt input { accent-color: var(--primary); transform: scale(1.1); }
+    .opt.is-correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .opt.is-wrong { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+    .math { unicode-bidi: isolate; display: inline-flex; align-items: center; gap: 3px; }
+    .dec-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: baseline;
+    }
+    sup {
+      font-size: 0.68em;
+      line-height: 1;
+      vertical-align: super;
+      position: relative;
+      top: -0.4em;
+      margin-inline-start: 1px;
+    }
+    .fb {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.7;
+      display: none;
+    }
+    .fb.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .fb.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-border); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ghost { background: var(--primary-soft); color: var(--primary); }
+    .summary {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+    }
+    .summary .grade { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .summary .msg { font-size: 14px; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card hero">
+      <h1>اختبار بعدي — الصيغة العلمية</h1>
+      <p>١٥ سؤالًا تفاعليًا مع تصحيح فوري، وتمييز للخيارات، وشرح مبسّط لكل سؤال.</p>
+      <div class="progress-row">
+        <span id="progressLabel">تمت الإجابة عن ٠ من ١٥</span>
+        <span id="progressPct">٠٪</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <main id="quiz"></main>
+
+    <section class="card">
+      <div class="actions">
+        <button class="btn btn-primary" id="submitBtn" type="button">تصحيح الاختبار</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">إعادة المحاولة</button>
+      </div>
+      <div class="summary" id="summary">
+        <div class="grade" id="gradeText"></div>
+        <div class="msg" id="gradeMsg"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const digits = "٠١٢٣٤٥٦٧٨٩";
+    const ar = (v) => String(v).replace(/\d/g, (d) => digits[d]);
+    const dec = (s) => `<span class="dec-ltr">${ar(s)}</span>`;
+    const sci = (coef, exp) => `<span class="math">${dec(coef)} × ${ar(10)}<sup>${ar(exp)}</sup></span>`;
+
+    const questions = [
+      {
+        tag: "تعريف الصيغة العلمية",
+        prompt: "أي الأعداد الآتية مكتوب بالصيغة العلمية الصحيحة؟",
+        options: [
+          { k: "أ", html: sci("12.5", "3") },
+          { k: "ب", html: sci("0.8", "5") },
+          { k: "ج", html: sci("4.07", "−2") },
+          { k: "د", html: `<span class="math">${ar(3)} × ${ar(5)}<sup>${ar(4)}</sup></span>` }
+        ],
+        ans: "ج",
+        exp: "في الصيغة العلمية يكون المعامل أكبر من أو يساوي ١ وأقل من ١٠ مضروبًا في قوة للعدد ١٠."
+      },
+      {
+        tag: "الصيغة القياسية",
+        prompt: `عند كتابة ${sci("6.4", "−5")} بالصيغة القياسية، كيف تتحرك الفاصلة العشرية؟`,
+        options: [
+          { k: "أ", html: "٥ منازل إلى اليسار" },
+          { k: "ب", html: "٥ منازل إلى اليمين" },
+          { k: "ج", html: "٤ منازل إلى اليسار" },
+          { k: "د", html: "٦ منازل إلى اليسار" }
+        ],
+        ans: "أ",
+        exp: "الأس السالب (−٥) يعني تحريك الفاصلة ٥ منازل إلى اليسار."
+      },
+      {
+        tag: "الأصفار في الصيغة القياسية",
+        prompt: `كم صفرًا على يمين الرقم ${ar(8)} عند كتابة ${sci("8", "6")} بالصيغة القياسية؟`,
+        options: [
+          { k: "أ", html: ar(5) },
+          { k: "ب", html: ar(7) },
+          { k: "ج", html: ar(8) },
+          { k: "د", html: ar(6) }
+        ],
+        ans: "د",
+        exp: "٨ × ١٠⁶ = ٨٠٠٠٠٠٠، أي ٦ أصفار على يمين الرقم ٨."
+      },
+      {
+        tag: "الأصفار العشرية",
+        prompt: `كم صفرًا بين الفاصلة العشرية وأول رقم غير صفري في الصيغة القياسية للعدد ${sci("7.3", "−6")}؟`,
+        options: [
+          { k: "أ", html: ar(5) },
+          { k: "ب", html: ar(6) },
+          { k: "ج", html: ar(7) },
+          { k: "د", html: ar(4) }
+        ],
+        ans: "أ",
+        exp: "تحريك الفاصلة ٦ منازل لليسار يشمل منزلة الرقم ٧ إضافة إلى ٥ أصفار."
+      },
+      {
+        tag: "تصحيح الصيغة العلمية",
+        prompt: `كتبت سارة: ${dec("0.00086")} = ${sci("8.6", "4")}. ما التصحيح المناسب؟`,
+        options: [
+          { k: "أ", html: sci("86", "−4") },
+          { k: "ب", html: sci("8.6", "−3") },
+          { k: "ج", html: sci("8.6", "−4") },
+          { k: "د", html: sci("0.86", "−4") }
+        ],
+        ans: "ج",
+        exp: "العدد أصغر من ١ والفاصلة تحركت ٤ منازل لليمين، إذن الأس −٤."
+      },
+      {
+        tag: "تبسيط الصيغة العلمية",
+        prompt: `ما الصيغة العلمية الصحيحة للمقدار ${dec("0.062")} × ${ar(10)}<sup>${ar("−3")}</sup>؟`,
+        options: [
+          { k: "أ", html: sci("6.2", "−1") },
+          { k: "ب", html: sci("6.2", "−3") },
+          { k: "ج", html: sci("6.2", "−5") },
+          { k: "د", html: sci("62", "−6") }
+        ],
+        ans: "ج",
+        exp: "٠.٠٦٢ = ٦.٢ × ١٠⁻²، وبضربها في ١٠⁻³ نجمع الأسس: −٢ + (−٣) = −٥."
+      },
+      {
+        tag: "إيجاد الأس المجهول",
+        prompt: `ما قيمة ن إذا كان: ${dec("0.000507")} = ${sci("5.07", "ن")}؟`,
+        options: [
+          { k: "أ", html: dec("−4") },
+          { k: "ب", html: dec("−3") },
+          { k: "ج", html: dec("−5") },
+          { k: "د", html: ar(4) }
+        ],
+        ans: "أ",
+        exp: "تحريك الفاصلة ٤ منازل إلى اليمين يعطي ن = −٤."
+      },
+      {
+        tag: "ترتيب ومقارنة",
+        prompt: `أي الأعداد الآتية يقع بين ${sci("3", "4")} و ${sci("4", "4")}؟`,
+        options: [
+          { k: "أ", html: sci("3.5", "3") },
+          { k: "ب", html: sci("3.5", "4") },
+          { k: "ج", html: sci("4.5", "4") },
+          { k: "د", html: sci("3.5", "5") }
+        ],
+        ans: "ب",
+        exp: "العدد ٣.٥ × ١٠⁴ له نفس الأس (٤) ومعامله بين ٣ و ٤."
+      },
+      {
+        tag: "مقارنة الأعداد",
+        prompt: `أي عبارة صحيحة في المقارنة بين ${sci("72", "−4")} و ${sci("7.2", "−3")}؟`,
+        options: [
+          { k: "أ", html: "الأول أكبر" },
+          { k: "ب", html: "الثاني أكبر" },
+          { k: "ج", html: "الأول عشرة أمثال الثاني" },
+          { k: "د", html: "العددان متساويان" }
+        ],
+        ans: "د",
+        exp: "٧٢ × ١٠⁻⁴ = (٧.٢ × ١٠¹) × ١٠⁻⁴ = ٧.٢ × ١٠⁻³."
+      },
+      {
+        tag: "تطبيقات هندسية",
+        prompt: `مربع طول ضلعه ${sci("3", "4")} متر. ما مساحته بالمتر المربع؟`,
+        options: [
+          { k: "أ", html: sci("6", "4") },
+          { k: "ب", html: sci("9", "6") },
+          { k: "ج", html: sci("1.2", "5") },
+          { k: "د", html: sci("9", "8") }
+        ],
+        ans: "د",
+        exp: "المساحة = (٣ × ١٠⁴)² = ٣² × (١٠⁴)² = ٩ × ١٠⁸."
+      },
+      {
+        tag: "تحويل إلى صيغة علمية",
+        prompt: `اكتب بالصيغة العلمية: ${ar(68000)}`,
+        options: [
+          { k: "أ", html: sci("68", "3") },
+          { k: "ب", html: sci("6.8", "3") },
+          { k: "ج", html: sci("6.8", "−4") },
+          { k: "د", html: sci("6.8", "4") }
+        ],
+        ans: "د",
+        exp: "تحريك الفاصلة ٤ منازل لليسار يعطي ٦.٨ × ١٠⁴."
+      },
+      {
+        tag: "تحويل إلى صيغة قياسية",
+        prompt: `اكتب بالصيغة القياسية: ${sci("4.061", "6")}`,
+        options: [
+          { k: "أ", html: ar(4061000) },
+          { k: "ب", html: ar(406100) },
+          { k: "ج", html: ar(40610000) },
+          { k: "د", html: dec("0.000004061") }
+        ],
+        ans: "أ",
+        exp: "تحريك الفاصلة ٦ منازل إلى اليمين يعطي ٤٠٦١٠٠٠."
+      },
+      {
+        tag: "تحويل إلى صيغة علمية",
+        prompt: `اكتب بالصيغة العلمية: ${dec("0.0072")}`,
+        options: [
+          { k: "أ", html: sci("7.2", "−2") },
+          { k: "ب", html: sci("7.2", "−3") },
+          { k: "ج", html: sci("72", "−4") },
+          { k: "د", html: sci("7.2", "3") }
+        ],
+        ans: "ب",
+        exp: "تحريك الفاصلة ٣ منازل إلى اليمين يعطي ٧.٢ × ١٠⁻³."
+      },
+      {
+        tag: "تحويل إلى صيغة علمية",
+        prompt: `اكتب بالصيغة العلمية: ${dec("0.00000916")}`,
+        options: [
+          { k: "أ", html: sci("9.16", "−5") },
+          { k: "ب", html: sci("91.6", "−7") },
+          { k: "ج", html: sci("9.16", "−6") },
+          { k: "د", html: sci("9.16", "6") }
+        ],
+        ans: "ج",
+        exp: "تحريك الفاصلة ٦ منازل إلى اليمين يعطي ٩.١٦ × ١٠⁻⁶."
+      },
+      {
+        tag: "مقارنة الأعداد",
+        prompt: "أي الأعداد الآتية هو الأكبر؟",
+        options: [
+          { k: "أ", html: sci("9.7", "5") },
+          { k: "ب", html: sci("8.8", "4") },
+          { k: "ج", html: sci("1.9", "6") },
+          { k: "د", html: sci("2.4", "6") }
+        ],
+        ans: "د",
+        exp: "أكبر أس هو ٦، وبمقارنة ٢.٤ × ١٠⁶ مع ١.٩ × ١٠⁶ نجد أن ٢.٤ × ١٠⁶ هو الأكبر."
+      }
+    ];
+
+    const quiz = document.getElementById("quiz");
+    const total = questions.length;
+
+    const updateProgress = () => {
+      const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+      const pct = Math.round((answered / total) * 100);
+      document.getElementById("progressLabel").textContent = `تمت الإجابة عن ${ar(answered)} من ${ar(total)}`;
+      document.getElementById("progressPct").textContent = `${ar(pct)}٪`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    };
+
+    questions.forEach((q, i) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="q-top">
+          <span>السؤال ${ar(i + 1)}</span>
+          <span class="q-tag">${q.tag}</span>
+        </div>
+        <div class="q-text">${q.prompt}</div>
+        <div class="opts ${q.vertical ? "vertical" : ""}">
+          ${q.options.map((o) => `
+            <label class="opt" data-q="${i}" data-k="${o.k}">
+              <input type="radio" name="q${i}" value="${o.k}" />
+              <span>${o.k})</span>
+              <span>${o.html}</span>
+            </label>
+          `).join("")}
+        </div>
+        <div class="fb" id="fb${i}"></div>
+      `;
+      quiz.appendChild(card);
+    });
+
+    quiz.addEventListener("change", updateProgress);
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      let score = 0;
+      questions.forEach((q, i) => {
+        const picked = document.querySelector(`input[name="q${i}"]:checked`);
+        const fb = document.getElementById(`fb${i}`);
+        const labels = document.querySelectorAll(`.opt[data-q="${i}"]`);
+        labels.forEach((lbl) => {
+          lbl.classList.remove("is-correct", "is-wrong");
+          const k = lbl.dataset.k;
+          if (k === q.ans) lbl.classList.add("is-correct");
+          if (picked && picked.value === k && k !== q.ans) lbl.classList.add("is-wrong");
+        });
+
+        if (picked && picked.value === q.ans) {
+          score++;
+          fb.className = "fb ok";
+          fb.textContent = `إجابة صحيحة — ${q.exp}`;
+        } else {
+          fb.className = "fb bad";
+          fb.textContent = `الإجابة الصحيحة هي (${q.ans}) — ${q.exp}`;
+        }
+      });
+
+      const pct = Math.round((score / total) * 100);
+      const summary = document.getElementById("summary");
+      summary.style.display = "block";
+      document.getElementById("gradeText").textContent = `درجتك: ${ar(score)} من ${ar(total)} (${ar(pct)}٪)`;
+      document.getElementById("gradeMsg").textContent =
+        pct >= 90 ? "ممتاز! إتقان رائع للصيغة العلمية." :
+        pct >= 75 ? "جيد جدًا، راجعي الأسئلة المظللة بالأحمر لتثبيت الفكرة." :
+        "بداية جيدة، أعيدي المحاولة بعد قراءة الشروحات أسفل كل سؤال.";
+      summary.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
+      document.querySelectorAll(".opt").forEach((lbl) => lbl.classList.remove("is-correct", "is-wrong"));
+      document.querySelectorAll(".fb").forEach((f) => {
+        f.className = "fb";
+        f.style.display = "none";
+        f.textContent = "";
+      });
+      document.getElementById("summary").style.display = "none";
+      updateProgress();
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
